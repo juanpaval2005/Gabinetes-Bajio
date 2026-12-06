@@ -239,12 +239,12 @@ def test_ct07_rechaza_cliente_inexistente(tmp_path):
 
     sistema = SistemaRutasBajio(directorio=tmp_path)
 
-        with pytest.raises(RegistroNoEncontradoError):
+    with pytest.raises(RegistroNoEncontradoError):
         sistema.pedidos.obtener("PED-CT07")
 
 # CT-08: Persistencia de auditoría.
 def test_ct08_persistencia_auditoria(tmp_path):
-     from rutas_bajio import SistemaRutasBajio
+    from rutas_bajio import SistemaRutasBajio
 
     sistema = SistemaRutasBajio(directorio=tmp_path)
 
@@ -269,7 +269,7 @@ def test_ct08_persistencia_auditoria(tmp_path):
 
 
 # CT-09: Persistencia de modificaciones en auditoría.
-        def test_ct09_persistencia_modificacion_auditoria(tmp_path):
+def test_ct09_persistencia_modificacion_auditoria(tmp_path):
     from rutas_bajio import SistemaRutasBajio
 
     sistema = SistemaRutasBajio(directorio=tmp_path)
@@ -303,11 +303,12 @@ def test_ct08_persistencia_auditoria(tmp_path):
 
 
 # CT-10: Relación entre pedido y cliente.
-  def test_ct10_relacion_pedido_cliente(tmp_path):
+def test_ct10_relacion_pedido_cliente(tmp_path):
     from datetime import date
     from rutas_bajio import SistemaRutasBajio
 
     sistema = SistemaRutasBajio(directorio=tmp_path)
+
     sistema.clientes.crear(
         clave_cliente="CLI-CT10",
         nombre="Cliente Prueba CT10",
@@ -337,8 +338,8 @@ def test_ct08_persistencia_auditoria(tmp_path):
 
 
 # CT-11: Pedido pendiente sin ruta asignada.
-  def test_ct11_pedido_pendiente_sin_ruta(tmp_path):
-     from datetime import date
+def test_ct11_pedido_pendiente_sin_ruta(tmp_path):
+    from datetime import date
     from rutas_bajio import SistemaRutasBajio
 
     sistema = SistemaRutasBajio(directorio=tmp_path)
@@ -367,12 +368,12 @@ def test_ct08_persistencia_auditoria(tmp_path):
 
     pedido = sistema.pedidos.obtener("PED-CT11")
 
-     assert pedido.estado == "pendiente"
-     assert pedido.ruta is None
+    assert pedido.estado == "pendiente"
+    assert pedido.ruta is None
 
 
 # CT-12: Rechazo de cantidad cero.
-      def test_ct12_rechaza_cantidad_cero(tmp_path):
+def test_ct12_rechaza_cantidad_cero(tmp_path):
     from datetime import date
     from rutas_bajio import SistemaRutasBajio
     from rutas_bajio.excepciones import (
@@ -389,4 +390,4 @@ def test_ct08_persistencia_auditoria(tmp_path):
     )
 
     with pytest.raises(RegistroNoEncontradoError):
-      sistema.pedidos.obtener("PED-CT12")
+        sistema.pedidos.obtener("PED-CT12")
