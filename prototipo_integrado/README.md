@@ -25,7 +25,10 @@ prototipo_integrado/
 │   ├── pedidos.py        P2: GestorPedidos (estados ampliados y guardas)
 │   ├── productos.py      P3: GestorProductos (lista de materiales)
 │   ├── estaciones.py     P3: GestorEstaciones (secuencia y capacidad)
-│   └── ordenes.py        P3: GestorOrdenes (liberación, pasos, inspección)
+│   ├── ordenes.py        P3: GestorOrdenes (liberación, pasos, inspección)
+│   ├── sistema.py        Fachada SistemaGabinetesBajio (integración 2.5.4)
+│   ├── demo.py           Recorrido completo del caso PED-0101
+│   └── __main__.py       python -m gabinetes_bajio
 └── tests/                Pruebas pytest
 ```
 
@@ -35,7 +38,11 @@ prototipo_integrado/
 - [x] P1 — Inventario: movimientos, existencia nunca negativa, descuento todo o nada
 - [x] P2 — Pedidos con los estados `en_produccion` y `listo_para_envio`
 - [x] P3 — Órdenes de producción, estaciones, inspecciones y capacidad
-- [ ] Flujo integrado y demostración (`python -m gabinetes_bajio`)
+- [x] Flujo integrado y demostración (`python -m gabinetes_bajio`)
+
+Cada gestor escribe solo sus propias entidades. Las operaciones que tocan
+dos módulos pasan por la fachada `SistemaGabinetesBajio`, que verifica
+todo antes de aplicar cambios para no dejar cambios parciales.
 
 ## Instalación y pruebas
 
@@ -46,7 +53,35 @@ pip install -e ".[dev]"
 pytest
 ```
 
-## Ejemplo
+## Demostración
+
+```powershell
+python -m gabinetes_bajio
+```
+
+Recorre PED-0101 de principio a fin: capacidad de la línea, una
+transición prohibida, la liberación de OP-0101 con la alerta de pintura
+(70 L, bajo su mínimo de 100 L), las 20 unidades por las seis estaciones
+con un rechazo y su reproceso, y el envío hasta `entregado`. La última
+unidad sale a los 278 min, igual que el tiempo estimado: el reproceso en
+EST-04 no retrasa la entrega porque esa estación no es el cuello de
+botella.
+
+## Ejemplos
+
+Flujo integrado con la fachada:
+
+```python
+from gabinetes_bajio import SistemaGabinetesBajio
+
+sistema = SistemaGabinetesBajio()          # datos del caso PED-0101
+sistema.generar_orden_para_pedido("PED-0101", id_orden="OP-0101")
+resultado = sistema.liberar_orden("OP-0101")
+print(resultado.pedido.estado.value)       # en_produccion
+print([m.clave for m in resultado.alertas])  # ['MP-PIN-7035']
+```
+
+Solo el inventario:
 
 ```python
 from gabinetes_bajio import GestorInventario, crear_repositorio_demo

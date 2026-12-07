@@ -12,6 +12,7 @@ from gabinetes_bajio import (
     GestorPedidos,
     GestorProductos,
     RepositorioMemoria,
+    SistemaGabinetesBajio,
     crear_repositorio_demo,
 )
 
@@ -53,6 +54,11 @@ def pedidos(repo) -> GestorPedidos:
 @pytest.fixture
 def ordenes(repo, inventario, productos, estaciones, reloj) -> GestorOrdenes:
     return GestorOrdenes(repo, inventario, productos, estaciones, reloj)
+
+
+@pytest.fixture
+def sistema(repo, reloj) -> SistemaGabinetesBajio:
+    return SistemaGabinetesBajio(repo, reloj)
 
 
 @pytest.fixture

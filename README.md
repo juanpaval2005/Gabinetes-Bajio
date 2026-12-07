@@ -14,7 +14,7 @@ de los módulos del sistema de Gabinetes Bajío:
 | Carpeta | Descripción | Estado |
 |---|---|---|
 | [`rutas_bajio/`](rutas_bajio/) | Módulo P2: CRUD de clientes, rutas y pedidos con máquina de estados, carga por lote CSV, auditoría y pruebas pytest. | Implementado |
-| `prototipo_integrado/` | Prototipo del flujo completo P1 → P2 → P3 con datos de prueba en memoria. | En desarrollo |
+| [`prototipo_integrado/`](prototipo_integrado/) | Prototipo del flujo completo P1 → P2 → P3 con datos de prueba en memoria y una demostración del caso PED-0101 (`python -m gabinetes_bajio`). | Prototipo |
 
 Cada proyecto es independiente: tiene su propio `pyproject.toml`, sus pruebas y su
 propio entorno virtual.

@@ -23,6 +23,7 @@ from .ordenes import GestorOrdenes
 from .pedidos import GestorPedidos
 from .productos import GestorProductos
 from .repositorio import Repositorio, RepositorioMemoria
+from .sistema import Resultado, SistemaGabinetesBajio
 
 __all__ = [
     "EstadoOrden", "EstadoPedido", "GabinetesBajioError", "GestorEstaciones",
@@ -30,6 +31,7 @@ __all__ = [
     "IntegracionError", "InventarioInsuficienteError",
     "OperacionNoPermitidaError", "RegistroDuplicadoError",
     "RegistroNoEncontradoError", "Repositorio", "RepositorioMemoria",
-    "SecuenciaInvalidaError", "TransicionInvalidaError",
-    "UnidadNoConformeError", "ValidacionError", "crear_repositorio_demo",
+    "Resultado", "SecuenciaInvalidaError", "SistemaGabinetesBajio",
+    "TransicionInvalidaError", "UnidadNoConformeError", "ValidacionError",
+    "crear_repositorio_demo",
 ]
