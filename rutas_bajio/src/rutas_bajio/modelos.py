@@ -100,10 +100,17 @@ class Pedido:
 
 @dataclass(frozen=True)
 class RegistroAuditoria:
-    """Evento del historial: alta, actualización o cambio de estado."""
+    """Evento del historial de un cliente, una ruta o un pedido.
+
+    Attributes:
+        entidad: ``cliente``, ``ruta`` o ``pedido``.
+        clave_registro: Clave del registro afectado (clave o folio).
+        accion: ``alta``, ``actualizacion``, ``baja`` o ``cambio_estado``.
+    """
 
     marca_tiempo: str
-    folio: str
+    entidad: str
+    clave_registro: str
     accion: str
     estado_anterior: str
     estado_nuevo: str

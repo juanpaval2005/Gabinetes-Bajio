@@ -27,7 +27,7 @@ class SistemaRutasBajio:
         reloj: Callable[[], datetime] = datetime.now,
     ) -> None:
         self.repositorio = RepositorioCSV(directorio)
-        self.clientes = GestorClientes()
+        self.clientes = GestorClientes(reloj=reloj)
         self.rutas = GestorRutas()
         self.pedidos = GestorPedidos(self.clientes, self.rutas, reloj)
         self.rechazos_carga: list[Rechazo] = []
@@ -56,33 +56,18 @@ class SistemaRutasBajio:
         """Carga los datos y restaura las auditorías correspondientes."""
         repo = self.repositorio
 
-        # Leer toda la auditoría una sola vez.
-        auditorias = repo.leer(RegistroAuditoria)
+        # La auditoría se lee una vez y se reparte por la columna entidad.
+        auditoria = repo.leer(RegistroAuditoria)
 
-        # Separar los registros de clientes y pedidos.
-        auditoria_clientes = [
-            registro for registro in auditorias
-            if registro.detalle.startswith("CLIENTE | ")
-        ]
+        def de(entidad: str) -> list[RegistroAuditoria]:
+            return [r for r in auditoria if r.entidad == entidad]
 
-        auditoria_pedidos = [
-            registro for registro in auditorias
-            if not registro.detalle.startswith("CLIENTE | ")
-        ]
-
-        # Restaurar las colecciones.
-        self.clientes.restaurar(
-            repo.leer(Cliente),
-            auditoria_clientes,
-        )
-
+        # Orden de carga: clientes -> rutas -> pedidos (Capítulo 1, 1.3).
+        self.clientes.restaurar(repo.leer(Cliente), de("cliente"))
         self.rutas.restaurar(repo.leer(Ruta))
-
         self.rechazos_carga = self.pedidos.restaurar(
-            repo.leer_pedidos(),
-            auditoria_pedidos,
+            repo.leer_pedidos(), de("pedido")
         )
-
         return self.rechazos_carga
 
     def guardar(self) -> None:
@@ -92,14 +77,10 @@ class SistemaRutasBajio:
         repo.escribir(Cliente, self.clientes.listar())
         repo.escribir(Ruta, self.rutas.listar())
         repo.escribir_pedidos(self.pedidos.listar())
-
-        # Guardar las auditorías de clientes y pedidos.
-        auditorias = (
-            self.clientes.auditoria
-            + self.pedidos.auditoria
+        repo.escribir(
+            RegistroAuditoria,
+            self.clientes.auditoria + self.pedidos.auditoria,
         )
-
-        repo.escribir(RegistroAuditoria, auditorias)
 
     def cargar_lote(
         self, ruta_csv: str | Path, *, fecha_registro: date | None = None

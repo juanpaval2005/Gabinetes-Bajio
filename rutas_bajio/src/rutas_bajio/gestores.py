@@ -47,6 +47,38 @@ def _copiar_campos(destino: Cliente | Ruta, origen: Cliente | Ruta) -> None:
         setattr(destino, campo.name, getattr(origen, campo.name))
 
 
+def _evento(
+    reloj: Callable[[], datetime],
+    entidad: str,
+    clave: str,
+    accion: str,
+    anterior: str = "",
+    nuevo: str = "",
+    detalle: str = "",
+) -> RegistroAuditoria:
+    """Crea un evento de auditoría con la hora del reloj inyectado."""
+    return RegistroAuditoria(
+        marca_tiempo=reloj().isoformat(timespec="seconds"),
+        entidad=entidad,
+        clave_registro=clave,
+        accion=accion,
+        estado_anterior=anterior,
+        estado_nuevo=nuevo,
+        detalle=detalle,
+    )
+
+
+def _accion_edicion(
+    anterior: Mapping[str, object],
+    despues: Mapping[str, object],
+    campo: str,
+) -> str:
+    """``baja`` si el cambio desactiva el registro; si no ``actualizacion``."""
+    if anterior.get(campo) is True and despues.get(campo) is False:
+        return "baja"
+    return "actualizacion"
+
+
 class GestorClientes:
     """CRUD del catálogo de clientes (baja lógica con ``activo=False``)."""
 
@@ -95,13 +127,9 @@ class GestorClientes:
             raise RegistroDuplicadoError("Cliente", cliente.clave_cliente)
 
         self._clientes[cliente.clave_cliente] = cliente
-
         self._registrar_auditoria(
-            cliente.clave_cliente,
-            "ALTA_CLIENTE",
-            f"Cliente creado: {cliente.nombre}",
+            cliente.clave_cliente, "alta", f"nombre={cliente.nombre}"
         )
-
         return cliente
 
     def obtener(self, clave_cliente: str) -> Cliente:
@@ -118,21 +146,12 @@ class GestorClientes:
         return cliente
 
     def _registrar_auditoria(
-        self,
-        clave_cliente: str,
-        accion: str,
-        detalle: str = "",
+        self, clave_cliente: str, accion: str, detalle: str = ""
     ) -> None:
         """Registra una operación realizada sobre un cliente."""
         self._auditoria.append(
-            RegistroAuditoria(
-                marca_tiempo=self._reloj().isoformat(timespec="seconds"),
-                folio=clave_cliente,
-                accion=accion,
-                estado_anterior="",
-                estado_nuevo="",
-                detalle=f"CLIENTE | {detalle}",
-            )
+            _evento(self._reloj, "cliente", clave_cliente, accion,
+                    detalle=detalle)
         )
 
     @property
@@ -160,33 +179,14 @@ class GestorClientes:
         """
         actual = self.obtener(clave_cliente)
         _revisar_editables(cambios, self._EDITABLES)
-
-
-
-        anterior = {
-            campo: getattr(actual, campo)
-            for campo in cambios
-        }
-
-        _copiar_campos(
-            actual,
-            self._normalizar(replace(actual, **cambios)),
-        )
-
-        accion = (
-            "BAJA_CLIENTE"
-            if anterior.get("activo") is True
-            and cambios.get("activo") is False
-            else "MODIFICACION_CLIENTE"
-        )
-
+        anterior = {campo: getattr(actual, campo) for campo in cambios}
+        _copiar_campos(actual, self._normalizar(replace(actual, **cambios)))
+        despues = {campo: getattr(actual, campo) for campo in cambios}
         self._registrar_auditoria(
             actual.clave_cliente,
-            accion,
-            f"Cambios anteriores: {anterior}; "
-            f"cambios nuevos: {cambios}",
+            _accion_edicion(anterior, despues, "activo"),
+            f"antes={anterior}; despues={despues}",
         )
-
         return actual
 
     def eliminar(self, clave_cliente: str) -> Cliente:
@@ -425,7 +425,7 @@ class GestorPedidos:
             RegistroNoEncontradoError: El folio no existe.
         """
         clave = self.obtener(folio).folio
-        return [r for r in self._auditoria if r.folio == clave]
+        return [r for r in self._auditoria if r.clave_registro == clave]
 
     @property
     def auditoria(self) -> list[RegistroAuditoria]:
@@ -550,12 +550,6 @@ class GestorPedidos:
     ) -> None:
         """Agrega un evento al historial con la hora del reloj inyectado."""
         self._auditoria.append(
-            RegistroAuditoria(
-                marca_tiempo=self._reloj().isoformat(timespec="seconds"),
-                folio=pedido.folio,
-                accion=accion,
-                estado_anterior=anterior,
-                estado_nuevo=pedido.estado.value,
-                detalle=detalle,
-            )
+            _evento(self._reloj, "pedido", pedido.folio, accion, anterior,
+                    pedido.estado.value, detalle)
         )

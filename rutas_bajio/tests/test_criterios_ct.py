@@ -34,10 +34,10 @@ def test_ct01_alta_cliente_registra_auditoria():
     assert cliente.telefono == "4771234567"
     assert cliente.activo is True
 
-    assert any(
-        registro.accion == "ALTA_CLIENTE"
+    assert [
+        (registro.entidad, registro.clave_registro, registro.accion)
         for registro in auditoria
-    )
+    ] == [("cliente", "CLI-CT01", "alta")]
 
 
 # CT-02: Modificación de cliente registrada en auditoría.
@@ -62,7 +62,7 @@ def test_ct02_modificacion_cliente_registra_auditoria():
     assert cliente.telefono == "4777654321"
 
     assert any(
-        registro.accion == "MODIFICACION_CLIENTE"
+        registro.accion == "actualizacion"
         for registro in auditoria
     )
 
@@ -89,7 +89,7 @@ def test_ct03_baja_cliente_registra_auditoria():
     assert cliente.activo is False
 
     assert any(
-        registro.accion == "BAJA_CLIENTE"
+        registro.accion == "baja"
         for registro in auditoria
     )
 
@@ -289,7 +289,7 @@ def test_ct08_persistencia_auditoria(tmp_path):
     auditoria = recuperado.clientes.auditoria
 
     assert any(
-        registro.accion == "ALTA_CLIENTE"
+        registro.accion == "alta"
         for registro in auditoria
     )
 
@@ -323,7 +323,7 @@ def test_ct09_persistencia_modificacion_auditoria(tmp_path):
     assert cliente.telefono == "4777654321"
 
     assert any(
-        registro.accion == "MODIFICACION_CLIENTE"
+        registro.accion == "actualizacion"
         for registro in auditoria
     )
 

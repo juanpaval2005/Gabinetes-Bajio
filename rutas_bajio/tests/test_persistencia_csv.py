@@ -35,6 +35,30 @@ def test_c08_pedidos_se_conservan_al_recargar(
     ) == sistema.pedidos.historial("PED-0001")
 
 
+
+def test_auditoria_separa_clientes_y_pedidos(
+    sistema, crear_pedido, tmp_path
+):
+    """auditoria.csv identifica cada evento por entidad y clave_registro."""
+    crear_pedido()
+    sistema.clientes.actualizar("CLI-001", telefono="477 999 0000")
+    sistema.guardar()
+
+    recargado = SistemaRutasBajio.abrir(tmp_path)
+
+    assert recargado.clientes.auditoria == sistema.clientes.auditoria
+    assert [
+        (r.entidad, r.clave_registro, r.accion)
+        for r in recargado.clientes.auditoria
+    ] == [
+        ("cliente", "CLI-001", "alta"),
+        ("cliente", "CLI-002", "alta"),
+        ("cliente", "CLI-001", "actualizacion"),
+    ]
+    assert {r.entidad for r in recargado.pedidos.historial("PED-0001")} == {
+        "pedido"
+    }
+
 def test_csv_guarda_claves_y_recarga_objetos(sistema, crear_pedido, tmp_path):
     """pedidos.csv guarda claves; al recargar se enlazan los objetos."""
     crear_pedido()
