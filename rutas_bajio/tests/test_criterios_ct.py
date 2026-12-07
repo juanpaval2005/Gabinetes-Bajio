@@ -95,14 +95,11 @@ def test_ct03_baja_cliente_registra_auditoria():
 
 
 # CT-04: Cambio de estado registrado en auditoría.
-def test_ct04_cambio_estado_pedido_auditoria():
-    from pathlib import Path
+def test_ct04_cambio_estado_pedido_auditoria(tmp_path):
     from datetime import date
     from rutas_bajio import SistemaRutasBajio
 
-    sistema = SistemaRutasBajio(
-        directorio=Path("datos_prueba_ct04")
-    )
+    sistema = SistemaRutasBajio(directorio=tmp_path)
 
     # 1. Crear el cliente necesario.
     sistema.clientes.crear(
@@ -154,15 +151,6 @@ def test_ct04_cambio_estado_pedido_auditoria():
     pedido = sistema.pedidos.obtener("PED-CT04")
     assert pedido.estado == "entregado"
 
-    # 6. Verificar la auditoría.
-    auditoria = sistema.pedidos.auditoria
-
-    cambios_estado = [
-        registro
-        for registro in auditoria
-        if registro.accion == "CAMBIO_ESTADO_PEDIDO"
-    ]
-
     # 6. Verificar la auditoría de los cambios de estado.
     auditoria = sistema.pedidos.auditoria
 
@@ -176,7 +164,9 @@ def test_ct04_cambio_estado_pedido_auditoria():
 
     assert cambios_estado[0].detalle == "salida a reparto autorizada"
     assert cambios_estado[1].detalle == "recepción confirmada"
-# CT-05: Rechazo de clientes duplicados}.
+
+
+# CT-05: Rechazo de clientes duplicados.
 def test_ct05_rechaza_clientes_duplicados():
     import pytest
     from rutas_bajio.gestores import GestorClientes
