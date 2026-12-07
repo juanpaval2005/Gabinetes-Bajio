@@ -59,6 +59,26 @@ def test_auditoria_separa_clientes_y_pedidos(
         "pedido"
     }
 
+
+def test_auditoria_de_rutas_se_conserva(sistema, tmp_path):
+    """Alta, actualización y baja de rutas quedan en auditoria.csv."""
+    sistema.rutas.actualizar("AGS-SLP", vigente=True)
+    sistema.rutas.eliminar("LEO-MTY")
+    sistema.guardar()
+
+    recargado = SistemaRutasBajio.abrir(tmp_path)
+
+    assert recargado.rutas.auditoria == sistema.rutas.auditoria
+    assert [
+        (r.entidad, r.clave_registro, r.accion)
+        for r in recargado.rutas.auditoria
+    ] == [
+        ("ruta", "LEO-MTY", "alta"),
+        ("ruta", "AGS-SLP", "alta"),
+        ("ruta", "AGS-SLP", "actualizacion"),
+        ("ruta", "LEO-MTY", "baja"),
+    ]
+
 def test_csv_guarda_claves_y_recarga_objetos(sistema, crear_pedido, tmp_path):
     """pedidos.csv guarda claves; al recargar se enlazan los objetos."""
     crear_pedido()

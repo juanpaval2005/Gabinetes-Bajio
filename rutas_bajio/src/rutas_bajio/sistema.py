@@ -28,7 +28,7 @@ class SistemaRutasBajio:
     ) -> None:
         self.repositorio = RepositorioCSV(directorio)
         self.clientes = GestorClientes(reloj=reloj)
-        self.rutas = GestorRutas()
+        self.rutas = GestorRutas(reloj=reloj)
         self.pedidos = GestorPedidos(self.clientes, self.rutas, reloj)
         self.rechazos_carga: list[Rechazo] = []
 
@@ -64,7 +64,7 @@ class SistemaRutasBajio:
 
         # Orden de carga: clientes -> rutas -> pedidos (Capítulo 1, 1.3).
         self.clientes.restaurar(repo.leer(Cliente), de("cliente"))
-        self.rutas.restaurar(repo.leer(Ruta))
+        self.rutas.restaurar(repo.leer(Ruta), de("ruta"))
         self.rechazos_carga = self.pedidos.restaurar(
             repo.leer_pedidos(), de("pedido")
         )
@@ -79,7 +79,8 @@ class SistemaRutasBajio:
         repo.escribir_pedidos(self.pedidos.listar())
         repo.escribir(
             RegistroAuditoria,
-            self.clientes.auditoria + self.pedidos.auditoria,
+            self.clientes.auditoria + self.rutas.auditoria
+            + self.pedidos.auditoria,
         )
 
     def cargar_lote(

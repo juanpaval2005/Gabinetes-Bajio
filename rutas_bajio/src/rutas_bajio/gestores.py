@@ -219,13 +219,37 @@ class GestorRutas:
          "transportista", "vigente"}
     )
 
-    def __init__(self, rutas: Iterable[Ruta] = ()) -> None:
+    def __init__(
+        self,
+        rutas: Iterable[Ruta] = (),
+        reloj: Callable[[], datetime] = datetime.now,
+    ) -> None:
         self._rutas: dict[str, Ruta] = {}
+        self._reloj = reloj
+        self._auditoria: list[RegistroAuditoria] = []
         self.restaurar(rutas)
 
-    def restaurar(self, rutas: Iterable[Ruta]) -> None:
+    def restaurar(
+        self,
+        rutas: Iterable[Ruta],
+        auditoria: Iterable[RegistroAuditoria] = (),
+    ) -> None:
         """Reemplaza el contenido con registros ya guardados (CSV)."""
         self._rutas = {r.clave_ruta: r for r in rutas}
+        self._auditoria = list(auditoria)
+
+    @property
+    def auditoria(self) -> list[RegistroAuditoria]:
+        """Devuelve una copia del historial de rutas."""
+        return list(self._auditoria)
+
+    def _registrar_auditoria(
+        self, clave_ruta: str, accion: str, detalle: str = ""
+    ) -> None:
+        """Registra una operación realizada sobre una ruta."""
+        self._auditoria.append(
+            _evento(self._reloj, "ruta", clave_ruta, accion, detalle=detalle)
+        )
 
     def crear(
         self,
@@ -250,6 +274,9 @@ class GestorRutas:
         if ruta.clave_ruta in self._rutas:
             raise RegistroDuplicadoError("Ruta", ruta.clave_ruta)
         self._rutas[ruta.clave_ruta] = ruta
+        self._registrar_auditoria(
+            ruta.clave_ruta, "alta", f"transportista={ruta.transportista}"
+        )
         return ruta
 
     def obtener(self, clave_ruta: str) -> Ruta:
@@ -283,7 +310,14 @@ class GestorRutas:
         """
         actual = self.obtener(clave_ruta)
         _revisar_editables(cambios, self._EDITABLES)
+        anterior = {campo: getattr(actual, campo) for campo in cambios}
         _copiar_campos(actual, self._normalizar(replace(actual, **cambios)))
+        despues = {campo: getattr(actual, campo) for campo in cambios}
+        self._registrar_auditoria(
+            actual.clave_ruta,
+            _accion_edicion(anterior, despues, "vigente"),
+            f"antes={anterior}; despues={despues}",
+        )
         return actual  # mismo objeto: los pedidos ven el cambio
 
     def eliminar(self, clave_ruta: str) -> Ruta:
