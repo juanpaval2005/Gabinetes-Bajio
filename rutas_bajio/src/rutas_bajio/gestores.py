@@ -53,14 +53,14 @@ class GestorClientes:
     _EDITABLES = frozenset({"nombre", "ciudad", "telefono", "activo"})
 
     def __init__(
-    self,
-    clientes: Iterable[Cliente] = (),
-    reloj: Callable[[], datetime] = datetime.now,
-) -> None:
-      self._clientes: dict[str, Cliente] = {}
-      self._reloj = reloj
-      self._auditoria: list[RegistroAuditoria] = []
-      self.restaurar(clientes)
+        self,
+        clientes: Iterable[Cliente] = (),
+        reloj: Callable[[], datetime] = datetime.now,
+    ) -> None:
+        self._clientes: dict[str, Cliente] = {}
+        self._reloj = reloj
+        self._auditoria: list[RegistroAuditoria] = []
+        self.restaurar(clientes)
 
     def restaurar(
         self,
@@ -118,22 +118,22 @@ class GestorClientes:
         return cliente
 
     def _registrar_auditoria(
-      self,
-      clave_cliente: str,
-      accion: str,
-      detalle: str = "",
-  ) -> None:
-      """Registra una operación realizada sobre un cliente."""
-      self._auditoria.append(
-          RegistroAuditoria(
-              marca_tiempo=self._reloj().isoformat(timespec="seconds"),
-              folio=clave_cliente,
-              accion=accion,
-              estado_anterior="",
-              estado_nuevo="",
-              detalle=f"CLIENTE | {detalle}",
-          )
-      )
+        self,
+        clave_cliente: str,
+        accion: str,
+        detalle: str = "",
+    ) -> None:
+        """Registra una operación realizada sobre un cliente."""
+        self._auditoria.append(
+            RegistroAuditoria(
+                marca_tiempo=self._reloj().isoformat(timespec="seconds"),
+                folio=clave_cliente,
+                accion=accion,
+                estado_anterior="",
+                estado_nuevo="",
+                detalle=f"CLIENTE | {detalle}",
+            )
+        )
 
     @property
     def auditoria(self) -> list[RegistroAuditoria]:
