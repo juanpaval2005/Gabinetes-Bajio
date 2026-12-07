@@ -216,6 +216,8 @@ def test_ct06_rechaza_cantidad_negativa(tmp_path):
         ValidacionError,
         RegistroNoEncontradoError,
     )
+    from rutas_bajio.validaciones import MOTIVOS
+
     sistema = SistemaRutasBajio(directorio=tmp_path)
 
     sistema.clientes.crear(
@@ -225,22 +227,56 @@ def test_ct06_rechaza_cantidad_negativa(tmp_path):
         telefono="4771234567",
     )
 
+    with pytest.raises(ValidacionError) as error:
+        sistema.pedidos.crear(
+            {
+                "folio": "PED-CT06",
+                "clave_cliente": "CLI-CT06",
+                "producto": "Tornillos",
+                "cantidad": -5,
+                "origen": "León",
+                "destino": "Monterrey",
+                "fecha": date.today(),
+                "estado": "pendiente",
+                "clave_ruta": "",
+            },
+            fecha_registro=date.today(),
+        )
+
+    assert MOTIVOS["cantidad"] in error.value.motivos
+
     with pytest.raises(RegistroNoEncontradoError):
         sistema.pedidos.obtener("PED-CT06")
+
 
 # CT-07: Rechazo de pedidos con clientes inexistentes.
 def test_ct07_rechaza_cliente_inexistente(tmp_path):
     from datetime import date
     from rutas_bajio import SistemaRutasBajio
-    from rutas_bajio.excepciones import (
-        ValidacionError,
-        RegistroNoEncontradoError,
-    )
+    from rutas_bajio.excepciones import ValidacionError
+    from rutas_bajio.validaciones import MOTIVOS
 
     sistema = SistemaRutasBajio(directorio=tmp_path)
 
-    with pytest.raises(RegistroNoEncontradoError):
-        sistema.pedidos.obtener("PED-CT07")
+    with pytest.raises(ValidacionError) as error:
+        sistema.pedidos.crear(
+            {
+                "folio": "PED-CT07",
+                "clave_cliente": "CLI-999",
+                "producto": "Tornillos",
+                "cantidad": 10,
+                "origen": "León",
+                "destino": "Monterrey",
+                "fecha": date.today(),
+                "estado": "pendiente",
+                "clave_ruta": "",
+            },
+            fecha_registro=date.today(),
+        )
+
+    assert MOTIVOS["clave_cliente"] in error.value.motivos
+    assert sistema.pedidos.listar() == []
+
 
 # CT-08: Persistencia de auditoría.
 def test_ct08_persistencia_auditoria(tmp_path):
@@ -380,6 +416,8 @@ def test_ct12_rechaza_cantidad_cero(tmp_path):
         ValidacionError,
         RegistroNoEncontradoError,
     )
+    from rutas_bajio.validaciones import MOTIVOS
+
     sistema = SistemaRutasBajio(directorio=tmp_path)
 
     sistema.clientes.crear(
@@ -388,6 +426,24 @@ def test_ct12_rechaza_cantidad_cero(tmp_path):
         ciudad="León",
         telefono="4771234567",
     )
+
+    with pytest.raises(ValidacionError) as error:
+        sistema.pedidos.crear(
+            {
+                "folio": "PED-CT12",
+                "clave_cliente": "CLI-CT12",
+                "producto": "Tornillos",
+                "cantidad": 0,
+                "origen": "León",
+                "destino": "Monterrey",
+                "fecha": date.today(),
+                "estado": "pendiente",
+                "clave_ruta": "",
+            },
+            fecha_registro=date.today(),
+        )
+
+    assert MOTIVOS["cantidad"] in error.value.motivos
 
     with pytest.raises(RegistroNoEncontradoError):
         sistema.pedidos.obtener("PED-CT12")
