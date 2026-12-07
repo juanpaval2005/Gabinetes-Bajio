@@ -21,7 +21,11 @@ prototipo_integrado/
 │   ├── validaciones.py   Limpieza y validación compartidas
 │   ├── repositorio.py    Contrato Repositorio y RepositorioMemoria
 │   ├── datos_demo.py     Datos de prueba del caso PED-0101
-│   └── inventario.py     P1: GestorInventario
+│   ├── inventario.py     P1: GestorInventario
+│   ├── pedidos.py        P2: GestorPedidos (estados ampliados y guardas)
+│   ├── productos.py      P3: GestorProductos (lista de materiales)
+│   ├── estaciones.py     P3: GestorEstaciones (secuencia y capacidad)
+│   └── ordenes.py        P3: GestorOrdenes (liberación, pasos, inspección)
 └── tests/                Pruebas pytest
 ```
 
@@ -29,8 +33,8 @@ prototipo_integrado/
 
 - [x] Base: modelos, estados, excepciones, repositorio y datos de prueba
 - [x] P1 — Inventario: movimientos, existencia nunca negativa, descuento todo o nada
-- [ ] P2 — Pedidos con los estados `en_produccion` y `listo_para_envio`
-- [ ] P3 — Órdenes de producción, estaciones e inspecciones
+- [x] P2 — Pedidos con los estados `en_produccion` y `listo_para_envio`
+- [x] P3 — Órdenes de producción, estaciones, inspecciones y capacidad
 - [ ] Flujo integrado y demostración (`python -m gabinetes_bajio`)
 
 ## Instalación y pruebas
@@ -53,4 +57,14 @@ inventario.descontar(
     id_orden="OP-0101",
 )
 print([m.clave for m in inventario.bajo_minimo()])  # ['MP-PIN-7035']
+```
+
+Capacidad de la línea (cuello de botella en EST-03, 12 min):
+
+```python
+from gabinetes_bajio import GestorEstaciones, crear_repositorio_demo
+
+estaciones = GestorEstaciones(crear_repositorio_demo())
+print(estaciones.capacidad_teorica())   # 5.0 unidades por hora
+print(estaciones.tiempo_estimado(20))   # (1000, 278): trabajo y transcurrido
 ```
